@@ -1,20 +1,17 @@
 type = "about"
 title = "About"
 
-[profile]
-research_interests = [
-  "Energy AI",
-  "Intelligent Power & Energy Systems",
-  "Physics-Informed Machine Learning",
-  "Energy Forecasting",
-  "Energy Management and Flexibility"
-]
-
 [[sections]]
 id = "about"
 type = "markdown"
 source = "bio.md"
 title = "About"
+
+# The texts of the blocks are in research_areas.toml.
+[[sections]]
+id = "research"
+type = "areas"
+title = "Research"
 
 [[sections]]
 id = "featured_publications"
@@ -22,6 +19,20 @@ type = "publications"
 title = "Selected Publications"
 filter = "selected"
 limit = 5
+
+# The jobs are in experience.toml.
+[[sections]]
+id = "experience"
+type = "experience"
+title = "Experience"
+source = "experience.toml"
+
+# The degrees are in education.toml.
+[[sections]]
+id = "education"
+type = "education"
+title = "Education"
+source = "education.toml"
 
 [[sections]]
 id = "news"

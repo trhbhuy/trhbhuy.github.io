@@ -1,0 +1,22 @@
+# The blocks of the "Research" section on the main page, in display order.
+# `id` chooses the drawing in public/research-areas/.
+
+[[areas]]
+id = "forecasting"
+title = "Energy Forecasting"
+text = "AI models that predict renewable generation, load demand, grid conditions, and market prices across multiple time horizons, with quantified uncertainty, to support dispatch, scheduling, and trading."
+
+[[areas]]
+id = "scheduling"
+title = "Energy Management and Scheduling"
+text = "Learning-based optimization that coordinates generation, storage, and flexible demand, from day-ahead scheduling to real-time dispatch, and adapts to changing grid states, price signals, and user constraints."
+
+[[areas]]
+id = "flexibility"
+title = "Flexibility and Energy Markets"
+text = "AI methods that aggregate the flexibility of distributed energy resources into market products and coordinate bidding across day-ahead, intraday, and ancillary service markets."
+
+[[areas]]
+id = "grid"
+title = "Grid Stability and Control"
+text = "Physics-informed AI that estimates grid states, detects faults and anomalies, and supports voltage and frequency control, to keep power systems with high shares of renewables stable and secure."

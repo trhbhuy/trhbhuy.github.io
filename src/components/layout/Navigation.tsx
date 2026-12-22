@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Disclosure } from '@headlessui/react';
 import { AcademicCapIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
-import { cn } from '@/lib/utils';
+import { LinkedInIcon } from '@/components/ui/SocialIcons';
+import { cn, isPdf } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import LanguageToggle from '@/components/ui/LanguageToggle';
 import SiteSearch from '@/components/layout/SiteSearch';
@@ -25,12 +26,7 @@ interface NavigationProps {
   siteTitleByLocale?: Record<string, string>;
 }
 
-const LinkedInIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-  </svg>
-);
-
+const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 const focusRing = 'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 const barLink = cn('text-[17px] text-bar-text hover:text-accent transition-colors duration-150', focusRing);
 
@@ -83,6 +79,13 @@ export default function Navigation({
   ].filter((link) => link.href);
 
   const renderBarItem = (item: NavigationItem) => {
+    if (isPdf(item.href)) {
+      return (
+        <a key={item.target} href={item.href} {...newTab} className={barLink}>
+          {item.title}
+        </a>
+      );
+    }
     return (
       <Link
         key={item.target}
@@ -111,20 +114,19 @@ export default function Navigation({
                 >
                   {effectiveSiteTitle}
                 </Link>
-                <div className="hidden md:flex items-center gap-5">
+                <div className="hidden lg:flex items-center gap-5">
                   {leftItems.map(renderBarItem)}
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="hidden md:flex items-center gap-4">
+                <div className="hidden lg:flex items-center gap-4">
                   {rightItems.map(renderBarItem)}
                   {profileLinks.map(({ label, href, icon: Icon, size }) => (
                     <a
                       key={label}
                       href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...newTab}
                       aria-label={label}
                       title={label}
                       className={barLink}
@@ -136,7 +138,7 @@ export default function Navigation({
                 <LanguageToggle i18n={i18n} />
                 <ThemeToggle className={barLink} />
                 <SiteSearch buttonClassName={barLink} />
-                <Disclosure.Button className={cn('md:hidden', barLink)}>
+                <Disclosure.Button className={cn('lg:hidden', barLink)}>
                   <span className="sr-only">{messages.navigation.openMainMenu}</span>
                   {open ? (
                     <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
@@ -156,10 +158,14 @@ export default function Navigation({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="md:hidden max-h-[calc(100vh-4rem)] overflow-y-auto bg-bar border-b border-neutral-200 shadow-lg"
+                  className="lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto bg-bar border-b border-neutral-200 shadow-lg"
                 >
                   <div className="px-2 pt-1 pb-3 space-y-0.5">
-                    {[...leftItems, ...rightItems].map((item) => (
+                    {[...leftItems, ...rightItems].map((item) => isPdf(item.href) ? (
+                      <Disclosure.Button key={item.target} as="a" href={item.href} {...newTab} className={panelLink}>
+                        {item.title}
+                      </Disclosure.Button>
+                    ) : (
                       <Disclosure.Button
                         key={item.target}
                         as={Link}
@@ -174,8 +180,7 @@ export default function Navigation({
                       <a
                         key={label}
                         href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...newTab}
                         className={cn(panelLink, 'flex items-center gap-2')}
                       >
                         <Icon className={size} />

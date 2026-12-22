@@ -4,7 +4,6 @@
 title = "Huy Truong"
 description = "Huy H. B. Truong, postdoctoral researcher at Eindhoven University of Technology. Research on AI and optimization for power and energy systems."
 favicon = "/tab-icon-tower-orb.svg"
-last_updated = "December 22, 2026"
 
 [author]
 name = "Huy H. B. Truong"  # must match the author name used in publications.bib
@@ -26,6 +25,7 @@ google_scholar = "https://scholar.google.com/citations?user=YfJyCrAAAAAJ&hl=en"
 orcid = "https://orcid.org/0000-0002-7742-8967"
 github = "https://github.com/trhbhuy"
 linkedin = "https://www.linkedin.com/in/trhbhuy"
+x = ""  # address of an X profile, shown at the bottom of each page
 
 [features]
 # Show a like button on the about page
@@ -53,6 +53,7 @@ switcher = true
 [i18n.labels]
 en = "English"
 
+# type = "page" is a page of its own, type = "link" goes to a section of the main page or to a file.
 [[navigation]]
 title = "About"
 type = "page"
@@ -60,10 +61,28 @@ target = "about"
 href = "/"
 
 [[navigation]]
+title = "Research"
+type = "link"
+target = "research"
+href = "/#research"
+
+[[navigation]]
 title = "Publications"
 type = "page"
 target = "publications"
 href = "/publications"
+
+[[navigation]]
+title = "Experience"
+type = "link"
+target = "experience"
+href = "/#experience"
+
+[[navigation]]
+title = "Education"
+type = "link"
+target = "education"
+href = "/#education"
 
 [[navigation]]
 title = "News"
@@ -75,7 +94,7 @@ href = "/#news"
 # LinkedIn icons (their addresses come from [social] above).
 [[navigation]]
 title = "CV"
-type = "page"
+type = "link"
 target = "cv"
-href = "/cv"
+href = "/uploads/CV.pdf"
 align = "right"

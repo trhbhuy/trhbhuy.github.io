@@ -1,0 +1,37 @@
+# The "Experience" section on the main page, newest first.
+# side = "academic" (left) or "industry" (right). current = true fills the circle on the line.
+# Flags are in public/flags/, see education.toml. Logos are in public/logos/ and belong to their owners; sources:
+# innovaenergie.nl, tue.nl and tdmu.edu.vn (its emblem, and its white version for dark mode).
+
+[[experience]]
+side = "industry"
+role = "Research Collaboration"
+organization = "Innova Energie"
+place = "The Netherlands"
+flag = "/flags/nl.svg"
+period = "Sep 2025 – Present"
+current = true
+logo = "/logos/innova.png"
+
+[[experience]]
+side = "academic"
+role = "Postdoctoral Researcher"
+organization = "Eindhoven University of Technology (TU/e)"
+unit = "digi-PES Lab"
+place = "Eindhoven, the Netherlands"
+flag = "/flags/nl.svg"
+period = "Feb 2025 – Present"
+current = true
+logo = "/logos/tue.svg"
+logo_dark = "/logos/tue-dark.svg"
+
+[[experience]]
+side = "academic"
+role = "Research Assistant"
+organization = "Thu Dau Mot University"
+unit = "Institute of Engineering and Technology"
+place = "Binh Duong, Vietnam"
+flag = "/flags/vn.svg"
+period = "Dec 2020 – Feb 2022"
+logo = "/logos/tdmu.png"
+logo_dark = "/logos/tdmu-dark.png"

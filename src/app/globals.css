@@ -8,15 +8,15 @@
 .light {
   /* Light theme colors */
   --background: #fefffe;
-  --foreground: #0f172a;
+  --foreground: #1b1a35;
   
-  /* Brand colors - Deep Navy & Indigo */
-  --primary: #1e293b;
-  --primary-light: #334155;
-  --primary-dark: #0f172a;
-  --accent: #4338ca;
-  --accent-light: #6366f1;
-  --accent-dark: #3730a3;
+  /* Dark blue, after pierrepinson.com: #3e3a96 for links, #17153a for headings */
+  --primary: #17153a;
+  --primary-light: #2f2f63;
+  --primary-dark: #111024;
+  --accent: #3e3a96;
+  --accent-light: #4a50a8;
+  --accent-dark: #232060;
   --on-accent: #ffffff; /* text on an accent background */
   
   /* Neutral colors */
@@ -33,7 +33,7 @@
   
   /* Top bar */
   --bar: #fafaff;
-  --bar-text: #16142f;
+  --bar-text: #17153a;
 
   /* Semantic colors */
   --success: #10b981;
@@ -146,38 +146,38 @@ html[data-locale^="zh"] {
 
 /* Dark mode styles */
 .dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
+  --background: #0f1029;
+  --foreground: #f4f5fb;
   
   /* Adjust colors for dark mode */
-  --primary: #f8fafc;
-  --primary-light: #e2e8f0;
-  --primary-dark: #cbd5e1;
-  --accent: #a5b4fc;
-  --accent-light: #c7d2fe;
-  --accent-dark: #818cf8;
-  --on-accent: #0f172a;
+  --primary: #f4f5fb;
+  --primary-light: #e0e3f0;
+  --primary-dark: #c6cade;
+  --accent: #aab4f5;
+  --accent-light: #c9d0fa;
+  --accent-dark: #8692e6;
+  --on-accent: #0f1029;
   
   /* Top bar */
-  --bar: #131b31;
-  --bar-text: #e2e8f0;
+  --bar: #141538;
+  --bar-text: #e0e3f0;
 
   /* Dark mode glass effect */
-  --glass-bg: rgba(15, 23, 42, 0.8);
+  --glass-bg: rgba(15, 16, 41, 0.8);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-shadow: rgba(0, 0, 0, 0.5);
   
   /* Neutral colors for dark mode - properly inverted */
-  --neutral-50: #0f172a;
-  --neutral-100: #1e293b;
-  --neutral-200: #334155;
-  --neutral-300: #475569;
-  --neutral-400: #64748b;
-  --neutral-500: #94a3b8;
-  --neutral-600: #cbd5e1;
-  --neutral-700: #e2e8f0;
-  --neutral-800: #1e293b;
-  --neutral-900: #0f172a;
+  --neutral-50: #0f1029;
+  --neutral-100: #17183d;
+  --neutral-200: #2a2c55;
+  --neutral-300: #42456f;
+  --neutral-400: #6c7196;
+  --neutral-500: #9aa0c0;
+  --neutral-600: #c6cade;
+  --neutral-700: #e0e3f0;
+  --neutral-800: #17183d;
+  --neutral-900: #0f1029;
 }
 
 
@@ -288,7 +288,7 @@ body {
 }
 
 .dark .card-bg {
-  background-color: #1e293b;
+  background-color: #17183d;
   /* Soften card borders in dark mode only */
   border-color: rgba(148, 163, 184, 0.24);
 }

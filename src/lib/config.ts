@@ -18,7 +18,6 @@ export interface SiteConfig {
     title: string;
     description: string;
     favicon: string;
-    last_updated?: string;
   };
   author: {
     name: string;
@@ -35,6 +34,7 @@ export interface SiteConfig {
     orcid?: string;
     github?: string;
     linkedin?: string;
+    x?: string;
     [key: string]: string | string[] | undefined;
   };
   features: {

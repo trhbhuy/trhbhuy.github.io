@@ -1,6 +1,6 @@
 /** One result of the site search. The index is written to /search-index.json at build time. */
 export interface SearchEntry {
-  kind: 'page' | 'cv' | 'news' | 'publication';
+  kind: 'page' | 'pdf' | 'news' | 'publication';
   title: string;
   /** Short line under the title, such as venue and year. */
   detail?: string;

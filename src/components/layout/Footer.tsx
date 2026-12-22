@@ -1,38 +1,46 @@
 'use client';
 
-import { useLocaleStore } from '@/lib/stores/localeStore';
+import { EnvelopeIcon } from '@heroicons/react/24/outline';
+import type { SiteConfig } from '@/lib/config';
 import { useMessages } from '@/lib/i18n/useMessages';
+import { GitHubIcon, GoogleScholarIcon, LinkedInIcon, OrcidIcon, XIcon } from '@/components/ui/SocialIcons';
 
 interface FooterProps {
-  lastUpdated?: string;
-  lastUpdatedByLocale?: Record<string, string | undefined>;
-  defaultLocale?: string;
+  social: SiteConfig['social'];
+  year: number;
 }
 
-export default function Footer({ lastUpdated, lastUpdatedByLocale, defaultLocale = 'en' }: FooterProps) {
-  const locale = useLocaleStore((state) => state.locale);
+/** The year and the contact links of [social] in config.toml. A link without an address is left out. */
+export default function Footer({ social, year }: FooterProps) {
   const messages = useMessages();
-
-  const resolvedLastUpdated =
-    lastUpdatedByLocale?.[locale] ||
-    (defaultLocale ? lastUpdatedByLocale?.[defaultLocale] : undefined) ||
-    lastUpdated ||
-    new Date().toLocaleDateString(locale || 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const links = [
+    { label: messages.profile.email, href: social.email && `mailto:${social.email}`, icon: EnvelopeIcon, size: 'h-5 w-5' },
+    { label: 'GitHub', href: social.github, icon: GitHubIcon, size: 'h-[18px] w-[18px]' },
+    { label: 'LinkedIn', href: social.linkedin, icon: LinkedInIcon, size: 'h-[17px] w-[17px]' },
+    { label: 'ORCID', href: social.orcid, icon: OrcidIcon, size: 'h-[18px] w-[18px]' },
+    { label: messages.publications.googleScholar, href: social.google_scholar, icon: GoogleScholarIcon, size: 'h-[18px] w-[18px]' },
+    { label: 'X', href: social.x, icon: XIcon, size: 'h-4 w-4' },
+  ].filter((link): link is typeof link & { href: string } => typeof link.href === 'string' && link.href !== '');
 
   return (
-    <footer className="border-t border-neutral-200/50 bg-neutral-50/75 dark:bg-neutral-900/75 dark:border-neutral-700/50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
-          <p className="text-xs text-neutral-600">
-            {messages.footer.lastUpdated}: {resolvedLastUpdated}
-          </p>
-          <p className="text-xs text-neutral-600 flex items-center">
-            <a href="https://github.com/xyjoey/PRISM" target="_blank" rel="noopener noreferrer">
-              {messages.footer.builtWithPrism}
-            </a>
-            <span className="ml-2">🚀</span>
-          </p>
-        </div>
+    <footer className="border-t border-neutral-200/50 bg-neutral-50/75 dark:bg-neutral-900/75">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-6">
+        <p className="text-sm tracking-wide text-neutral-600">© {year}</p>
+        <ul className="flex items-center gap-1.5">
+          {links.map(({ label, href, icon: Icon, size }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...(href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                aria-label={label}
+                title={label}
+                className="flex h-9 w-9 items-center justify-center rounded text-neutral-500 transition-colors duration-200 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Icon className={size} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

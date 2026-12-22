@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useMessages } from '@/lib/i18n/useMessages';
+import { isPdf } from '@/lib/utils';
 import type { SearchEntry } from '@/types/search';
 
 const MAX_RESULTS = 20;
@@ -68,7 +69,8 @@ export default function SiteSearch({ buttonClassName }: { buttonClassName?: stri
   const goTo = (entry: SearchEntry | null) => {
     if (!entry) return;
     setOpen(false);
-    router.push(entry.href);
+    if (isPdf(entry.href)) window.open(entry.href, '_blank', 'noopener');
+    else router.push(entry.href);
   };
 
   let status: string | null = null;

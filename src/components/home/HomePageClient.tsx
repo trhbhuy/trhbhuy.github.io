@@ -2,19 +2,22 @@
 
 import Profile from '@/components/home/Profile';
 import About from '@/components/home/About';
+import ResearchAreas from '@/components/home/ResearchAreas';
 import SelectedPublications from '@/components/home/SelectedPublications';
+import Education from '@/components/home/Education';
+import Experience from '@/components/home/Experience';
 import News, { NewsItem } from '@/components/home/News';
 import PublicationsList from '@/components/publications/PublicationsList';
 import TextPage from '@/components/pages/TextPage';
 import CardPage from '@/components/pages/CardPage';
 import type { SiteConfig } from '@/lib/config';
 import { Publication } from '@/types/publication';
-import { CardPageConfig, PublicationPageConfig, TextPageConfig } from '@/types/page';
+import { CardPageConfig, EducationItem, ExperienceItem, PublicationPageConfig, ResearchAreaItem, TextPageConfig } from '@/types/page';
 import { useLocaleStore } from '@/lib/stores/localeStore';
 
 interface SectionConfig {
   id: string;
-  type: 'markdown' | 'publications' | 'list';
+  type: 'markdown' | 'areas' | 'publications' | 'experience' | 'education' | 'list';
   title?: string;
   source?: string;
   filter?: string;
@@ -22,6 +25,9 @@ interface SectionConfig {
   content?: string;
   publications?: Publication[];
   items?: NewsItem[];
+  areas?: ResearchAreaItem[];
+  experience?: ExperienceItem[];
+  education?: EducationItem[];
 }
 
 type PageData =
@@ -78,6 +84,15 @@ export default function HomePageClient({ dataByLocale, defaultLocale }: HomePage
                         title={section.title}
                       />
                     );
+                  case 'areas':
+                    return (
+                      <ResearchAreas
+                        key={section.id}
+                        id={section.id}
+                        areas={section.areas || []}
+                        title={section.title}
+                      />
+                    );
                   case 'publications':
                     return (
                       <SelectedPublications
@@ -85,6 +100,24 @@ export default function HomePageClient({ dataByLocale, defaultLocale }: HomePage
                         publications={section.publications || []}
                         title={section.title}
                         enableOnePageMode={data.enableOnePageMode}
+                      />
+                    );
+                  case 'experience':
+                    return (
+                      <Experience
+                        key={section.id}
+                        id={section.id}
+                        items={section.experience || []}
+                        title={section.title}
+                      />
+                    );
+                  case 'education':
+                    return (
+                      <Education
+                        key={section.id}
+                        id={section.id}
+                        items={section.education || []}
+                        title={section.title}
                       />
                     );
                   case 'list':

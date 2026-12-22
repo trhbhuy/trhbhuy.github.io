@@ -1,14 +1,15 @@
 import { getConfig } from '@/lib/config';
 import { getMarkdownContent, getBibtexContent, getTomlContent, getPageConfig } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
+import { getResearchAreas } from '@/lib/researchAreas';
 import HomePageClient, { type HomePageLocaleData } from '@/components/home/HomePageClient';
 import { Publication } from '@/types/publication';
-import { BasePageConfig, PublicationPageConfig, TextPageConfig, CardPageConfig } from '@/types/page';
+import { BasePageConfig, PublicationPageConfig, TextPageConfig, CardPageConfig, EducationItem, ExperienceItem, ResearchAreaItem } from '@/types/page';
 import { getRuntimeI18nConfig } from '@/lib/i18n/config';
 
 interface SectionConfig {
   id: string;
-  type: 'markdown' | 'publications' | 'list';
+  type: 'markdown' | 'areas' | 'publications' | 'experience' | 'education' | 'list';
   title?: string;
   source?: string;
   filter?: string;
@@ -16,6 +17,9 @@ interface SectionConfig {
   content?: string;
   publications?: Publication[];
   items?: NewsItem[];
+  areas?: ResearchAreaItem[];
+  experience?: ExperienceItem[];
+  education?: EducationItem[];
 }
 
 interface NewsItem {
@@ -37,6 +41,11 @@ function processSections(sections: SectionConfig[], locale?: string): SectionCon
           ...section,
           content: section.source ? getMarkdownContent(section.source, locale) : '',
         };
+      case 'areas':
+        return {
+          ...section,
+          areas: getResearchAreas(locale),
+        };
       case 'publications': {
         const bibtex = getBibtexContent('publications.bib', locale);
         const allPubs = parseBibTeX(bibtex, locale);
@@ -48,6 +57,16 @@ function processSections(sections: SectionConfig[], locale?: string): SectionCon
           publications: filteredPubs.slice(0, section.limit || 5),
         };
       }
+      case 'experience':
+        return {
+          ...section,
+          experience: (section.source && getTomlContent<{ experience?: ExperienceItem[] }>(section.source, locale)?.experience) || [],
+        };
+      case 'education':
+        return {
+          ...section,
+          education: (section.source && getTomlContent<{ education?: EducationItem[] }>(section.source, locale)?.education) || [],
+        };
       case 'list': {
         const newsData = section.source ? getTomlContent<{ news: NewsItem[] }>(section.source, locale) : null;
         return {

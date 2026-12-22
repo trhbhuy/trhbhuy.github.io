@@ -25,3 +25,8 @@ export function generateSlug(text: string): string {
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+/** PDF files open in a new tab, not in the site's own router. */
+export function isPdf(href: string): boolean {
+  return /\.pdf$/i.test(href);
+}

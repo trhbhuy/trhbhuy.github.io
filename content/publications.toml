@@ -4,14 +4,14 @@ description = "Journal articles, conference papers and a book chapter"
 source = "publications.bib"
 
 # Topic filter chips, in display order. A paper appears under a topic when the topic is listed in
-# its `keywords` field in publications.bib. The list was confirmed by the author on 2026-12-13.
+# its `keywords` field in publications.bib. The list was chosen by the author on 2026-12-22;
+# they stay on one line.
 # The keywords of each paper were assigned by rule from its title: edit them there to move a paper.
 topics = [
-  "Energy management",
-  "Energy flexibility",
-  "Optimal power flow",
-  "Distribution networks",
-  "Machine learning",
-  "Forecasting",
-  "Metaheuristics"
+  "Energy forecasting",
+  "Energy management & flexibility",
+  "Grid stability and control",
+  "Artificial intelligence",
+  "Power system operation & planning",
+  "Anomaly detection"
 ]

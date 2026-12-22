@@ -11,7 +11,7 @@ export interface LocaleMessages {
     placeholder: string;
     noResults: string;
     error: string;
-    kinds: Record<'page' | 'cv' | 'news' | 'publication', string>;
+    kinds: Record<'page' | 'pdf' | 'news' | 'publication', string>;
   };
   theme: {
     system: string;
@@ -38,6 +38,13 @@ export interface LocaleMessages {
     news: string;
     selectedPublications: string;
     viewAll: string;
+    researchAreas: string;
+    experience: string;
+    academic: string;
+    industry: string;
+    education: string;
+    thesis: string;
+    supervisor: string;
   };
   publications: {
     searchPlaceholder: string;
@@ -54,12 +61,10 @@ export interface LocaleMessages {
     downloadBibtex: string;
     googleScholar: string;
     freePdf: string;
+    pdf: string;
+    publisherPage: string;
     perYear: string;
     typeLabels: Record<string, string>;
-  };
-  footer: {
-    lastUpdated: string;
-    builtWithPrism: string;
   };
 }
 
@@ -76,7 +81,7 @@ const en: LocaleMessages = {
     placeholder: 'Search papers, news and CV',
     noResults: 'Nothing found. Try fewer or shorter words.',
     error: 'The search could not be loaded. Reload the page and try again.',
-    kinds: { page: 'Page', cv: 'CV', news: 'News', publication: 'Publication' },
+    kinds: { page: 'Page', pdf: 'PDF', news: 'News', publication: 'Publication' },
   },
   theme: {
     system: 'System',
@@ -103,6 +108,13 @@ const en: LocaleMessages = {
     news: 'News',
     selectedPublications: 'Selected Publications',
     viewAll: 'View All',
+    researchAreas: 'Research',
+    experience: 'Experience',
+    academic: 'Academic',
+    industry: 'Industry',
+    education: 'Education',
+    thesis: 'Thesis',
+    supervisor: 'Supervisor',
   },
   publications: {
     searchPlaceholder: 'Search titles, authors, journals',
@@ -119,6 +131,8 @@ const en: LocaleMessages = {
     downloadBibtex: 'Download BibTeX',
     googleScholar: 'Google Scholar',
     freePdf: 'Free PDF',
+    pdf: 'PDF',
+    publisherPage: 'Publisher page',
     perYear: 'Publications per year',
     typeLabels: {
       journal: 'Journal',
@@ -131,10 +145,6 @@ const en: LocaleMessages = {
       'technical-report': 'Technical report',
       patent: 'Patent',
     },
-  },
-  footer: {
-    lastUpdated: 'Last updated',
-    builtWithPrism: 'Built with PRISM',
   },
 };
 
@@ -151,7 +161,7 @@ const zh: LocaleMessages = {
     placeholder: '搜索论文、新闻和简历',
     noResults: '没有找到结果，请尝试更少或更短的关键词。',
     error: '搜索加载失败，请刷新页面后重试。',
-    kinds: { page: '页面', cv: '简历', news: '新闻', publication: '论文' },
+    kinds: { page: '页面', pdf: 'PDF', news: '新闻', publication: '论文' },
   },
   theme: {
     system: '跟随系统',
@@ -178,6 +188,13 @@ const zh: LocaleMessages = {
     news: '动态',
     selectedPublications: '精选论文',
     viewAll: '查看全部',
+    researchAreas: '研究',
+    experience: '工作经历',
+    academic: '学术',
+    industry: '产业',
+    education: '教育经历',
+    thesis: '论文',
+    supervisor: '导师',
   },
   publications: {
     searchPlaceholder: '搜索论文...',
@@ -194,6 +211,8 @@ const zh: LocaleMessages = {
     downloadBibtex: '下载 BibTeX',
     googleScholar: 'Google Scholar',
     freePdf: '免费 PDF',
+    pdf: 'PDF',
+    publisherPage: '出版社页面',
     perYear: '每年发表数量',
     typeLabels: {
       journal: '期刊',
@@ -206,10 +225,6 @@ const zh: LocaleMessages = {
       'technical-report': '技术报告',
       patent: '专利',
     },
-  },
-  footer: {
-    lastUpdated: '最近更新',
-    builtWithPrism: '由 PRISM 构建',
   },
 };
 

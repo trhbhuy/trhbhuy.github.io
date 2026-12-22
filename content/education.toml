@@ -1,0 +1,36 @@
+# The "Education" section on the main page, newest first. The same facts are in the CV (public/uploads/CV.pdf).
+# Logos are in public/universities/ and belong to the universities. Sources: hcmut.edu.vn and utp.edu.my;
+# Soonchunhyang: "순천향대학교 seal.png" on Wikimedia Commons, CC BY 4.0. Resized; HCMUT without its dark background;
+# Soonchunhyang also in white for dark mode.
+# Flags are in public/flags/, from flag-icons (github.com/lipis/flag-icons, MIT licence).
+
+[[education]]
+degree = "Ph.D. in Future Convergence Technology"
+school = "Soonchunhyang University"
+place = "Asan, South Korea"
+flag = "/flags/kr.svg"
+period = "Mar 2022 – Feb 2025"
+thesis = "Integration of AI-based and optimization strategies for robust energy management in smart energy systems"
+supervisor = "Prof. Daehee Kim"
+logo = "/universities/soonchunhyang.png"
+logo_dark = "/universities/soonchunhyang-dark.png"
+
+[[education]]
+degree = "M.Sc. in Electrical and Electronics Engineering"
+school = "Universiti Teknologi PETRONAS"
+place = "Seri Iskandar, Malaysia"
+flag = "/flags/my.svg"
+period = "Jul 2018 – Oct 2020"
+thesis = "Search group algorithm for multi-objective optimization in energy applications"
+supervisor = "Assoc. Prof. Perumal Nallagownden"
+logo = "/universities/utp.png"
+
+[[education]]
+degree = "B.Eng. in Electrical and Electronics Engineering"
+school = "Ho Chi Minh City University of Technology, VNU-HCM"
+place = "Ho Chi Minh City, Vietnam"
+flag = "/flags/vn.svg"
+period = "Sep 2012 – Apr 2017"
+thesis = "Optimal power flow with emission and non-smooth cost functions using search group algorithm"
+supervisor = "Assoc. Prof. Dieu Ngoc Vo"
+logo = "/universities/hcmut.png"

@@ -1,17 +1,18 @@
-# Drafted from publication records (issue dates from Crossref). Newest first, date as "YYYY-MM".
-
-[[news]]
-date = "2026-09"
-content = "New journal paper in IEEE Transactions on Industry Applications on coordinating multiple local energy communities for grid flexibility under uncertainty."
+# The newest journal papers, newest first. The date ("YYYY-MM") is the month a paper first appeared online,
+# according to its Crossref record; the journal issue can be later.
 
 [[news]]
 date = "2026-07"
-content = "Conference paper on multi-agent reinforcement learning for optimal bidding of energy aggregators published in the proceedings of the 2026 IEEE PES General Meeting."
-
-[[news]]
-date = "2026-06"
-content = "New journal paper in Gas Science and Engineering on a multi-objective IGDT framework for integrated energy hubs."
+content = "Paper accepted at Electric Power Systems Research: Physics-informed reward framework for virtual inertia control in VSG."
 
 [[news]]
 date = "2026-03"
-content = "Conference paper on day-ahead portfolio forecasting for an energy aggregator published in the proceedings of ICGEA 2026."
+content = "Paper accepted at IEEE Transactions on Industry Applications: Coordinating Multiple Local Energy Communities for Enhanced Grid Flexibility Under Uncertainty From Day-Ahead Scheduling to Real-Time Dispatch."
+
+[[news]]
+date = "2026-03"
+content = "Paper accepted at Gas Science and Engineering: Multi-objective framework for integrated energy hubs using IGDT: Incorporating liquefied natural gas-fueled oxy-fuel combined cycle and P2G technologies."
+
+[[news]]
+date = "2026-01"
+content = "Paper accepted at Sustainable Energy, Grids and Networks: A multi-objective approach for integrated energy hub with waste incineration plants integrating carbon capture technology, and electric vehicle parking lots under uncertainties."

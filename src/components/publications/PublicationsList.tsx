@@ -4,10 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import {
-    BookOpenIcon,
-    ClipboardDocumentIcon
-} from '@heroicons/react/24/outline';
+import { ClipboardDocumentIcon } from '@heroicons/react/24/outline';
+import { DocumentIcon } from '@heroicons/react/24/solid';
 import { Publication } from '@/types/publication';
 import { PublicationPageConfig } from '@/types/page';
 import { cn } from '@/lib/utils';
@@ -16,6 +14,8 @@ import FormattedBibTeXText from './FormattedBibTeXText';
 import PublicationsOverview, { EMPTY_FILTERS, PublicationFilters, matchesFilters } from './PublicationsOverview';
 import PublicationTypePlate from './PublicationTypePlate';
 import PublicationVenue from './PublicationVenue';
+
+const paperLink = 'text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent';
 
 interface PublicationsListProps {
     config: PublicationPageConfig;
@@ -185,48 +185,36 @@ export default function PublicationsList({ config, publications, embedded = fals
                                         <PublicationVenue publication={pub} />
                                     </p>
 
-                                    <div className="flex flex-wrap gap-2 mt-auto">
-                                        {pub.doi && (
-                                            <a
-                                                href={`https://doi.org/${pub.doi}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center px-3 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-600 hover:bg-accent hover:text-on-accent transition-colors"
-                                            >
-                                                DOI
-                                            </a>
-                                        )}
+                                    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                                         {pub.pdfUrl && (
                                             <a
                                                 href={pub.pdfUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center px-3 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-600 hover:bg-accent hover:text-on-accent transition-colors"
+                                                title={messages.publications.freePdf}
+                                                className="inline-flex items-center gap-1.5 rounded-md border border-accent px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
                                             >
-                                                {messages.publications.freePdf}
+                                                <DocumentIcon className="h-4 w-4" aria-hidden="true" />
+                                                {messages.publications.pdf}
+                                            </a>
+                                        )}
+                                        {pub.doi && (
+                                            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className={paperLink}>
+                                                {messages.publications.publisherPage}
                                             </a>
                                         )}
                                         {pub.code && (
-                                            <a
-                                                href={pub.code}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center px-3 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-600 hover:bg-accent hover:text-on-accent transition-colors"
-                                            >
+                                            <a href={pub.code} target="_blank" rel="noopener noreferrer" className={paperLink}>
                                                 {messages.publications.code}
                                             </a>
                                         )}
                                         {pub.bibtex && (
                                             <button
+                                                type="button"
+                                                aria-expanded={expandedBibtexId === pub.id}
                                                 onClick={() => setExpandedBibtexId(expandedBibtexId === pub.id ? null : pub.id)}
-                                                className={cn(
-                                                    "inline-flex items-center px-3 py-1 rounded-md text-xs font-medium transition-colors",
-                                                    expandedBibtexId === pub.id
-                                                        ? "bg-accent text-on-accent"
-                                                        : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-600 hover:bg-accent hover:text-on-accent"
-                                                )}
+                                                className={cn(paperLink, 'cursor-pointer', expandedBibtexId === pub.id && 'decoration-accent')}
                                             >
-                                                <BookOpenIcon className="h-3 w-3 mr-1.5" />
                                                 {messages.publications.bibtex}
                                             </button>
                                         )}
@@ -241,7 +229,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 exit={{ opacity: 0, height: 0 }}
                                                 className="overflow-hidden mt-4"
                                             >
-                                                <div className="relative bg-neutral-50 dark:bg-neutral-800 rounded-lg p-4 border border-neutral-200 dark:border-neutral-700">
+                                                <div className="relative bg-neutral-50 dark:bg-neutral-800 rounded-lg p-4 border border-neutral-200">
                                                     <pre className="text-xs text-neutral-600 dark:text-neutral-500 overflow-x-auto whitespace-pre-wrap font-mono">
                                                         {pub.bibtex}
                                                     </pre>

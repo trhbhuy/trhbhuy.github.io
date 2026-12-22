@@ -81,10 +81,11 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
             aria-pressed={active}
             onClick={onClick}
             className={cn(
-                'px-4 py-1.5 rounded-full border text-sm transition-colors duration-200',
+                // The text shrinks a little with the page, so that all topics stay on one line on a computer.
+                'flex-shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[13px] transition-colors duration-200 lg:text-[clamp(11px,1.15cqw,13px)]',
                 active
                     ? 'bg-primary text-background border-primary'
-                    : 'border-neutral-300 text-neutral-700 hover:border-accent-dark hover:text-accent-dark'
+                    : 'border-neutral-300 bg-background/70 text-neutral-700 hover:border-accent-dark hover:text-accent-dark'
             )}
         >
             {children}
@@ -161,7 +162,7 @@ export default function PublicationsOverview({
         'underline underline-offset-4 decoration-neutral-400 text-primary hover:text-accent-dark hover:decoration-accent-dark transition-colors';
 
     return (
-        <div className="mb-8">
+        <div className="mb-8 @container">
             <h1 className={`${embedded ? 'text-2xl' : 'text-4xl'} font-serif font-bold text-primary mb-2`}>{title}</h1>
             {description && (
                 <p className={`${embedded ? 'text-base' : 'text-lg'} text-neutral-600 dark:text-neutral-500`}>
@@ -245,7 +246,8 @@ export default function PublicationsOverview({
             />
 
             {topicChips.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                // One line on a computer. A tablet or phone is too narrow for that, so there it wraps.
+                <div className="mt-4 flex flex-wrap gap-1.5 lg:flex-nowrap">
                     {topicChips.map(topic => (
                         <Chip
                             key={topic}
@@ -258,7 +260,7 @@ export default function PublicationsOverview({
                 </div>
             )}
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-1.5">
                 {typeChips.map(type => (
                     <Chip
                         key={type}
