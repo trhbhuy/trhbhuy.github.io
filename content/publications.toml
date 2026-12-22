@@ -9,9 +9,9 @@ source = "publications.bib"
 # The keywords of each paper were assigned by rule from its title: edit them there to move a paper.
 topics = [
   "Energy forecasting",
-  "Energy management & flexibility",
+  "Energy management and flexibility",
   "Grid stability and control",
   "Artificial intelligence",
-  "Power system operation & planning",
+  "Power system operation and planning",
   "Anomaly detection"
 ]
