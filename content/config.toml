@@ -1,0 +1,81 @@
+# Settings of the website: text at the top, contact links, background and menu.
+
+[site]
+title = "Huy Truong"
+description = "Huy H. B. Truong, postdoctoral researcher at Eindhoven University of Technology. Research on AI and optimization for power and energy systems."
+favicon = "/tab-icon-tower-orb.svg"
+last_updated = "December 22, 2026"
+
+[author]
+name = "Huy H. B. Truong"  # must match the author name used in publications.bib
+title = "Postdoctoral Researcher"
+institution = "Eindhoven University of Technology"
+avatar = "/avatar.jpg"
+
+[social]
+# Contact information (leave blank or delete to hide)
+
+email = "trhbhuy@gmail.com"
+location = "Eindhoven, the Netherlands"
+location_url = "https://www.tue.nl/en/research/research-groups/electrical-energy-systems"
+location_details = [
+  "Department of Electrical Engineering",
+  "Eindhoven University of Technology"
+]
+google_scholar = "https://scholar.google.com/citations?user=YfJyCrAAAAAJ&hl=en"
+orcid = "https://orcid.org/0000-0002-7742-8967"
+github = "https://github.com/trhbhuy"
+linkedin = "https://www.linkedin.com/in/trhbhuy"
+
+[features]
+# Show a like button on the about page
+enable_likes = false
+
+# Display all subpages on a single page
+enable_one_page_mode = false
+
+# Picture behind all pages (power line, AI network, wind and solar): "moving", "still" or "none".
+# Visitors who turn off animations on their device always see the still picture.
+background = "moving"
+
+[i18n]
+enabled = false
+locales = ["en"]
+default_locale = "en"
+# "auto" means the locale will be determined by the browser's language setting, "fixed" means the locale will be fixed to the default locale (but can be switched still, if you want to disable, set "enable=false")
+mode = "auto"
+fixed_locale = "en"
+# If true, PRISM will remember user's language preference in browser's localStorage
+persist = true
+# Show a language switcher on the top right corner
+switcher = true
+
+[i18n.labels]
+en = "English"
+
+[[navigation]]
+title = "About"
+type = "page"
+target = "about"
+href = "/"
+
+[[navigation]]
+title = "Publications"
+type = "page"
+target = "publications"
+href = "/publications"
+
+[[navigation]]
+title = "News"
+type = "link"
+target = "news"
+href = "/#news"
+
+# align = "right" puts an item at the right-hand end of the bar, before the Google Scholar and
+# LinkedIn icons (their addresses come from [social] above).
+[[navigation]]
+title = "CV"
+type = "page"
+target = "cv"
+href = "/cv"
+align = "right"

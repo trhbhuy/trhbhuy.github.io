@@ -1,0 +1,17 @@
+type = "publication"
+title = "Publications"
+description = "Journal articles, conference papers and a book chapter"
+source = "publications.bib"
+
+# Topic filter chips, in display order. A paper appears under a topic when the topic is listed in
+# its `keywords` field in publications.bib. The list was confirmed by the author on 2026-12-13.
+# The keywords of each paper were assigned by rule from its title: edit them there to move a paper.
+topics = [
+  "Energy management",
+  "Energy flexibility",
+  "Optimal power flow",
+  "Distribution networks",
+  "Machine learning",
+  "Forecasting",
+  "Metaheuristics"
+]

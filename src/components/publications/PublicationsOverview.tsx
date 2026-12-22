@@ -1,0 +1,307 @@
+'use client';
+
+import { useMemo } from 'react';
+import { Publication, PublicationType } from '@/types/publication';
+import { cn } from '@/lib/utils';
+import { useMessages } from '@/lib/i18n/useMessages';
+
+export interface PublicationFilters {
+    query: string;
+    year: number | null;
+    type: PublicationType | null;
+    topic: string | null;
+    freePdfOnly: boolean;
+}
+
+export const EMPTY_FILTERS: PublicationFilters = {
+    query: '',
+    year: null,
+    type: null,
+    topic: null,
+    freePdfOnly: false,
+};
+
+function hasTopic(pub: Publication, topic: string): boolean {
+    const wanted = topic.toLowerCase();
+    return (pub.keywords || []).some(keyword => keyword.toLowerCase() === wanted);
+}
+
+export function matchesFilters(pub: Publication, filters: PublicationFilters, ignoreYear = false): boolean {
+    const query = filters.query.trim().toLowerCase();
+    if (query) {
+        const haystack = [pub.title, pub.journal, pub.conference, pub.location, pub.addendum, ...pub.authors.map(author => author.name)]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+        if (!haystack.includes(query)) return false;
+    }
+    if (!ignoreYear && filters.year !== null && pub.year !== filters.year) return false;
+    if (filters.type && pub.type !== filters.type) return false;
+    if (filters.topic && !hasTopic(pub, filters.topic)) return false;
+    if (filters.freePdfOnly && !pub.pdfUrl) return false;
+    return true;
+}
+
+// Order of the type chips. Only types that occur in the data are shown.
+const TYPE_ORDER: PublicationType[] = [
+    'journal',
+    'conference',
+    'workshop',
+    'book-chapter',
+    'book',
+    'preprint',
+    'thesis',
+    'technical-report',
+    'patent',
+];
+
+// Above this many years the chart labels every fifth year instead of every year,
+// and leaves the counts to the tooltip.
+const MAX_YEARS_WITH_FULL_LABELS = 12;
+
+interface PublicationsOverviewProps {
+    title: string;
+    description?: string;
+    embedded?: boolean;
+    /** Every publication of the page. */
+    publications: Publication[];
+    /** The publications that pass the current filters. */
+    shown: Publication[];
+    filters: PublicationFilters;
+    onChange: (next: PublicationFilters) => void;
+    /** Topic chips, in display order. Each one matches a keyword in the BibTeX file. */
+    topics?: string[];
+    scholarUrl?: string;
+}
+
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+    return (
+        <button
+            type="button"
+            aria-pressed={active}
+            onClick={onClick}
+            className={cn(
+                'px-4 py-1.5 rounded-full border text-sm transition-colors duration-200',
+                active
+                    ? 'bg-primary text-background border-primary'
+                    : 'border-neutral-300 text-neutral-700 hover:border-accent-dark hover:text-accent-dark'
+            )}
+        >
+            {children}
+        </button>
+    );
+}
+
+export default function PublicationsOverview({
+    title,
+    description,
+    embedded = false,
+    publications,
+    shown,
+    filters,
+    onChange,
+    topics,
+    scholarUrl,
+}: PublicationsOverviewProps) {
+    const messages = useMessages();
+    const text = messages.publications;
+    const unit = (count: number) => (count === 1 ? text.paper : text.papers);
+
+    // One slot per year from the first to the last publication, including empty years.
+    const years = useMemo(() => {
+        if (publications.length === 0) return [];
+        const all = publications.map(pub => pub.year);
+        const first = Math.min(...all);
+        const last = Math.max(...all);
+        const exceptYear = publications.filter(pub => matchesFilters(pub, filters, true));
+        return Array.from({ length: last - first + 1 }, (_, i) => {
+            const year = first + i;
+            return {
+                year,
+                total: publications.filter(pub => pub.year === year).length,
+                count: exceptYear.filter(pub => pub.year === year).length,
+            };
+        });
+    }, [publications, filters]);
+
+    const maxTotal = Math.max(1, ...years.map(slot => slot.total));
+    const fullLabels = years.length <= MAX_YEARS_WITH_FULL_LABELS;
+    const lastYear = years.length > 0 ? years[years.length - 1].year : null;
+
+    const topicChips = useMemo(
+        () => (topics || []).filter(topic => publications.some(pub => hasTopic(pub, topic))),
+        [topics, publications]
+    );
+    const typeChips = useMemo(
+        () => TYPE_ORDER.filter(type => publications.some(pub => pub.type === type)),
+        [publications]
+    );
+    const hasFreePdf = publications.some(pub => pub.pdfUrl);
+
+    const filtersActive =
+        filters.query.trim() !== '' ||
+        filters.year !== null ||
+        filters.type !== null ||
+        filters.topic !== null ||
+        filters.freePdfOnly;
+
+    const downloadBibtex = () => {
+        const entries = shown.map(pub => pub.bibtex).filter(Boolean).join('\n\n') + '\n';
+        const url = URL.createObjectURL(new Blob([entries], { type: 'application/x-bibtex;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'publications.bib';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    };
+
+    const linkClass =
+        'underline underline-offset-4 decoration-neutral-400 text-primary hover:text-accent-dark hover:decoration-accent-dark transition-colors';
+
+    return (
+        <div className="mb-8">
+            <h1 className={`${embedded ? 'text-2xl' : 'text-4xl'} font-serif font-bold text-primary mb-2`}>{title}</h1>
+            {description && (
+                <p className={`${embedded ? 'text-base' : 'text-lg'} text-neutral-600 dark:text-neutral-500`}>
+                    {description}
+                </p>
+            )}
+
+            {/* Publications per year. Click a bar to filter by that year. */}
+            {years.length > 0 && (
+                <div className="mt-6" role="group" aria-label={text.perYear}>
+                    <div className="flex items-stretch gap-1 h-28 border-b border-neutral-300">
+                        {years.map(({ year, total, count }, index) => {
+                            const selected = filters.year === year;
+                            // Keep the first and last tooltips inside the chart so they never widen the page.
+                            const tooltipAnchor =
+                                index === 0
+                                    ? 'left-0'
+                                    : index === years.length - 1
+                                        ? 'right-0'
+                                        : 'left-1/2 -translate-x-1/2';
+                            const dimmed = filters.year !== null && !selected;
+                            return (
+                                <button
+                                    key={year}
+                                    type="button"
+                                    disabled={total === 0}
+                                    aria-pressed={selected}
+                                    aria-label={`${year}: ${count} ${unit(count)}`}
+                                    onClick={() => onChange({ ...filters, year: selected ? null : year })}
+                                    className="group relative flex-1 min-w-0 flex flex-col justify-end items-stretch rounded-t focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-dark disabled:cursor-default"
+                                >
+                                    {total > 0 && (
+                                        <span
+                                            className={cn(
+                                                'pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded bg-primary px-2 py-1 text-xs text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
+                                                tooltipAnchor
+                                            )}
+                                        >
+                                            {year} · {count} {unit(count)}
+                                        </span>
+                                    )}
+                                    {fullLabels && count > 0 && (
+                                        <span className="mb-1 text-center text-xs tabular-nums text-neutral-600 dark:text-neutral-500">
+                                            {count}
+                                        </span>
+                                    )}
+                                    <span
+                                        className={cn(
+                                            'block w-full rounded-t bg-accent-light dark:bg-accent-dark transition-all duration-300 group-hover:bg-accent',
+                                            dimmed && 'opacity-30'
+                                        )}
+                                        style={{
+                                            height: `calc((100% - 1.25rem) * ${count / maxTotal})`,
+                                            minHeight: count > 0 ? '3px' : '0px',
+                                        }}
+                                    />
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div className="flex gap-1 mt-1" aria-hidden="true">
+                        {years.map(({ year }) => (
+                            <span
+                                key={year}
+                                className="flex-1 min-w-0 text-center text-xs tabular-nums text-neutral-600 dark:text-neutral-500"
+                            >
+                                {fullLabels || year % 5 === 0 || year === lastYear ? year : ''}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <input
+                type="search"
+                value={filters.query}
+                onChange={event => onChange({ ...filters, query: event.target.value })}
+                placeholder={text.searchPlaceholder}
+                aria-label={text.searchPlaceholder}
+                className="mt-4 w-full rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-3 text-base text-foreground placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
+            />
+
+            {topicChips.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                    {topicChips.map(topic => (
+                        <Chip
+                            key={topic}
+                            active={filters.topic === topic}
+                            onClick={() => onChange({ ...filters, topic: filters.topic === topic ? null : topic })}
+                        >
+                            {topic}
+                        </Chip>
+                    ))}
+                </div>
+            )}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+                {typeChips.map(type => (
+                    <Chip
+                        key={type}
+                        active={filters.type === type}
+                        onClick={() => onChange({ ...filters, type: filters.type === type ? null : type })}
+                    >
+                        {text.typeLabels[type] || type}
+                    </Chip>
+                ))}
+                {hasFreePdf && (
+                    <span className="sm:ml-4">
+                        <Chip
+                            active={filters.freePdfOnly}
+                            onClick={() => onChange({ ...filters, freePdfOnly: !filters.freePdfOnly })}
+                        >
+                            {text.freePdf}
+                        </Chip>
+                    </span>
+                )}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-neutral-200 pb-4 text-base">
+                <p className="text-neutral-600 dark:text-neutral-500" aria-live="polite">
+                    {filtersActive
+                        ? `${shown.length} ${text.of} ${publications.length} ${unit(publications.length)}`
+                        : `${publications.length} ${unit(publications.length)}`}
+                    {filtersActive && (
+                        <button type="button" onClick={() => onChange(EMPTY_FILTERS)} className={cn(linkClass, 'ml-4')}>
+                            {text.clearFilters}
+                        </button>
+                    )}
+                </p>
+                <p className="flex flex-wrap gap-x-6 gap-y-2">
+                    <button type="button" onClick={downloadBibtex} className={linkClass}>
+                        {text.downloadBibtex}
+                    </button>
+                    {scholarUrl && (
+                        <a href={scholarUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                            {text.googleScholar}
+                        </a>
+                    )}
+                </p>
+            </div>
+        </div>
+    );
+}
