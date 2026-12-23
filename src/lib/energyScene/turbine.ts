@@ -67,7 +67,7 @@ export function makeBlade(length: number, paint: TurbinePaint, haze: number, rat
 }
 
 /** Paints everything that stands still: the tower and the machine house. */
-export function paintTurbine(ctx: Ctx, { x, foot, tall, haze }: Turbine, paint: TurbinePaint, inWater: boolean) {
+export function paintTurbine(ctx: Ctx, { x, foot, tall, haze }: Turbine, paint: TurbinePaint) {
   const tone = (color: Rgb) => mix(color, paint.air, haze);
   const [light, shade, dark, stripe] = [tone(paint.light), tone(paint.shade), tone(paint.dark), tone(paint.stripe)];
   const hub = foot - tall;
@@ -168,7 +168,6 @@ export function paintTurbine(ctx: Ctx, { x, foot, tall, haze }: Turbine, paint: 
   ctx.stroke();
   ctx.restore();
 
-  if (!inWater) return;
   // Foundation in the water: a wider tube with a platform, a railing, a door and ladders
   const deck = foot - tall * 0.105;
   const wide = tall * 0.0215;

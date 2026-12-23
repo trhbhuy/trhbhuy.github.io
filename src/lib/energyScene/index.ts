@@ -25,9 +25,15 @@ export const STILL_TIME = 6;
 
 /** Widest text column of the site (max-w-6xl), in px. The large objects stand beside it. */
 const CONTENT_WIDTH = 1152;
-/** Distance of the first tower and from tower to tower, and how far the wires hang through, in metres. */
-const [FIRST, SPAN, SAG] = [75, 66, 5.2];
-const TOWERS = 9;
+/** Distances of the towers, in metres. The last gap is wider, so that the last two stand clearly apart. */
+const TOWERS_AT = [75, 141, 207, 345];
+/** Where the wires come from (behind the viewer) and where they fade out (behind the last tower). */
+const [WIRES_FROM, WIRES_TO] = [9, 480];
+const [FIRST, TOWERS] = [TOWERS_AT[0], TOWERS_AT.length];
+/** How far the wires hang through, in metres. */
+const SAG = 5.2;
+/** How far a light runs along the wires, in spans: from behind the viewer to just past the last tower. */
+const RUN = TOWERS + 0.6;
 
 interface Node extends Point { size: number; phase: number; hub: boolean; color: number }
 
@@ -77,21 +83,18 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
   glow(ctx, width * 0.86, horizon, width * 0.26, height * 0.05, p.haze, dark ? 0.55 : 0.7);
 
   const paint: TurbinePaint = { light: p.paint, shade: p.paintShade, stripe: p.stripe, air: p.haze, dark: p.steelDark };
-  const distant: Turbine[] = [0.05, 0.115, 0.2, 0.29, 0.66, 0.715, 0.765, 0.81, 0.85, 0.89].map((at, i) => ({
-    x: width * at, foot: horizon + 2, tall: height * (0.07 + 0.045 * random(i + 40)), haze: 0.5, speed: 0.6 + 0.15 * random(i), phase: i * 1.7,
-  }));
-  for (const turbine of distant) paintTurbine(ctx, turbine, paint, false);
   paintWater(land);
   paintFields(land);
 
   // --- In front: turbines, power line, grass ---------------------------------------------------------
   const large = Math.min(height * 0.6, height * 0.28 + width * 0.24);
-  const near: Turbine[] = [
+  const turbines: Turbine[] = [
+    { x: width - side * 1.7, foot: horizon + height * 0.014, tall: large * 0.27, haze: 0.4, speed: 0.8, phase: 1.1 },
     { x: width - side * 1.32, foot: horizon + height * 0.024, tall: large * 0.36, haze: 0.3, speed: 0.72, phase: 0.4 },
     { x: width - side * 0.86, foot: horizon + height * 0.042, tall: large * 0.52, haze: 0.18, speed: 0.62, phase: 1.5 },
     { x: width - side * 0.34, foot: horizon + height * 0.115, tall: large, haze: 0.02, speed: 0.5, phase: 2.35 },
   ];
-  for (const turbine of near) {
+  for (const turbine of turbines) {
     // Its mirror image in the water
     for (let i = 0; i < 34; i++) {
       const at = i / 34;
@@ -99,7 +102,7 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
       fore.fillStyle = rgba(mix(p.paint, p.water, dark ? 0.35 : 0.1), 0.34 * (1 - at) * (1 - turbine.haze));
       fore.fillRect(turbine.x - half + Math.sin(i * 1.9) * turbine.tall * (0.004 + at * 0.012), turbine.foot + at * turbine.tall * 0.24, half * 2, turbine.tall * 0.0048);
     }
-    paintTurbine(fore, turbine, paint, true);
+    paintTurbine(fore, turbine, paint);
     fore.strokeStyle = rgba(p.glint, 0.6 * (1 - turbine.haze));
     fore.lineWidth = Math.max(0.6, turbine.tall * 0.0018);
     for (const grow of [1.25, 1.9]) {
@@ -110,52 +113,53 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
   }
 
   const steel = { dark: p.steelDark, mid: p.steel, lit: p.steelLit };
-  const towerZ = (i: number) => FIRST + SPAN * i;
+  const towerZ = (i: number) => (i < 0 ? WIRES_FROM : TOWERS_AT[i] ?? WIRES_TO);
   /** A point on wire k between tower i and the next one; tower -1 stands behind the viewer. */
   const onWire = (i: number, k: number, v: number): Projected => {
     const [x, y] = HANGERS[k];
     const sag = (k === 6 ? 0.6 : 1) * SAG * 4 * v * (1 - v);
-    return project(camera, lineX + x, y - sag, Math.max(6, towerZ(i) + SPAN * v));
+    return project(camera, lineX + x, y - sag, lerp(towerZ(i), towerZ(i + 1), v));
   };
+  /** The wires fade out behind the last tower, as if the line goes on in the haze. */
+  const beyond = (i: number, v: number) => (i < TOWERS - 1 ? 1 : (1 - v) ** 1.5);
   for (let i = TOWERS - 1; i >= -1; i--) {
     const haze = clamp((1 - FIRST / towerZ(i)) * 0.92);
-    if (i < TOWERS - 1) {
-      HANGERS.forEach((_, k) => {
-        // Close to the viewer every conductor is a pair of wires
-        for (const pair of i < 1 && k < 6 ? [-0.24, 0.24] : [0]) {
-          let last = onWire(i, k, 0);
-          for (let s = 1; s <= 26; s++) {
-            const next = onWire(i, k, s / 26);
-            const wide = clamp(next.scale * 0.085, 0.55, 3.4);
-            const line = () => {
-              fore.beginPath();
-              fore.moveTo(last.x + pair * last.scale, last.y);
-              fore.lineTo(next.x + pair * next.scale, next.y);
-              fore.stroke();
-            };
-            if (dark && !(pair > 0)) {
-              fore.lineCap = 'butt';
-              for (const [grow, alpha] of [[8, 0.07], [3.5, 0.14]]) {
-                fore.strokeStyle = rgba(p.wire, alpha);
-                fore.lineWidth = wide * grow;
-                line();
-              }
+    HANGERS.forEach((_, k) => {
+      // Close to the viewer every conductor is a pair of wires
+      for (const pair of i < 1 && k < 6 ? [-0.24, 0.24] : [0]) {
+        let last = onWire(i, k, 0);
+        for (let s = 1; s <= 26; s++) {
+          const next = onWire(i, k, s / 26);
+          const wide = clamp(next.scale * 0.085, 0.55, 3.4);
+          const seen = beyond(i, s / 26);
+          const line = () => {
+            fore.beginPath();
+            fore.moveTo(last.x + pair * last.scale, last.y);
+            fore.lineTo(next.x + pair * next.scale, next.y);
+            fore.stroke();
+          };
+          if (dark && !(pair > 0)) {
+            fore.lineCap = 'butt';
+            for (const [grow, alpha] of [[8, 0.07], [3.5, 0.14]]) {
+              fore.strokeStyle = rgba(p.wire, alpha * seen);
+              fore.lineWidth = wide * grow;
+              line();
             }
-            fore.lineCap = 'round';
-            fore.strokeStyle = rgba(mix(k === 6 ? p.steelLit : p.wire, p.haze, haze * 0.6), dark ? 0.8 : 0.85);
-            fore.lineWidth = wide * (k === 6 ? 0.8 : 1);
-            line();
-            if (pair > 0 && s % 5 === 0) {
-              fore.beginPath();
-              fore.moveTo(next.x - pair * next.scale, next.y);
-              fore.lineTo(next.x + pair * next.scale, next.y);
-              fore.stroke();
-            }
-            last = next;
           }
+          fore.lineCap = seen < 1 ? 'butt' : 'round';
+          fore.strokeStyle = rgba(mix(k === 6 ? p.steelLit : p.wire, p.haze, haze * 0.6), (dark ? 0.8 : 0.85) * seen);
+          fore.lineWidth = wide * (k === 6 ? 0.8 : 1);
+          line();
+          if (pair > 0 && s % 5 === 0) {
+            fore.beginPath();
+            fore.moveTo(next.x - pair * next.scale, next.y);
+            fore.lineTo(next.x + pair * next.scale, next.y);
+            fore.stroke();
+          }
+          last = next;
         }
-      });
-    }
+      }
+    });
     if (i >= 0) paintPylon(fore, camera, lineX, towerZ(i), steel, p.haze, haze);
   }
   const foreLand = { ...land, ctx: fore };
@@ -271,8 +275,7 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
   ctx.fillRect(0, 0, width, height);
 
   // --- Moving parts ---------------------------------------------------------------------------------------
-  const farBlade = makeBlade(height * 0.1 * 0.6, paint, 0.5, ratio);
-  const nearBlades = near.map((turbine) => makeBlade(turbine.tall * 0.57, paint, turbine.haze, ratio));
+  const blades = turbines.map((turbine) => makeBlade(turbine.tall * 0.57, paint, turbine.haze, ratio));
   const glints = Array.from({ length: Math.round(width / 16) }, (_, i) => {
     const close = random(i + 1900) ** 1.5;
     const y = horizon + 3 + close * (height - horizon);
@@ -304,7 +307,6 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
     target.globalAlpha = 1;
     target.globalCompositeOperation = 'source-over';
     target.drawImage(still, 0, 0, width, height);
-    for (const turbine of distant) paintRotor(target, turbine, farBlade, paint, t);
 
     target.globalCompositeOperation = p.blend;
     target.strokeStyle = rgba(p.glint);
@@ -392,22 +394,22 @@ export function buildEnergyScene(width: number, height: number, theme: Theme, ra
     target.globalAlpha = 1;
     target.globalCompositeOperation = 'source-over';
     target.drawImage(front, 0, 0, width, height);
-    near.forEach((turbine, i) => {
+    turbines.forEach((turbine, i) => {
       paintBeacon(target, turbine, p.accents[2], t + i * 0.9);
-      paintRotor(target, turbine, nearBlades[i], paint, t);
+      paintRotor(target, turbine, blades[i], paint, t);
     });
 
     // Energy on the wires, from the viewer to the horizon
     target.globalCompositeOperation = p.blend;
     for (let k = 0; k < 7; k++) {
-      for (let i = 0; i < 5; i++) {
-        const trip = ((t * 0.12 + i / 5 + k * 0.137) % 1) * (TOWERS - 1) - 0.8;
+      for (let i = 0; i < 3; i++) {
+        const trip = ((t * 0.2 + i / 3 + k * 0.137) % 1) * RUN - 0.8;
         const segment = Math.floor(trip);
         for (let tail = 0; tail < 6; tail++) {
           const v = trip - segment - tail * 0.014;
           if (v < 0) break;
           const spot = onWire(segment, k, v);
-          light(target, spot.x, spot.y, clamp(spot.scale * 1.25, 4, 20) * (1 - tail * 0.12), k % 3, 0.95 - tail * 0.16);
+          light(target, spot.x, spot.y, clamp(spot.scale * 1.25, 4, 20) * (1 - tail * 0.12), k % 3, (0.95 - tail * 0.16) * beyond(segment, v));
         }
       }
     }

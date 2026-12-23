@@ -154,8 +154,9 @@ export function paintFields(land: Land) {
   const { horizon } = camera;
   const shape = new Path2D();
   shape.moveTo(0, horizon);
-  for (let y = horizon; y <= height; y += 2) shape.lineTo(shoreAt(camera, y) + 1, y);
-  shape.lineTo(0, height);
+  // One step past the lower edge, so that no gap is left there
+  for (let y = horizon; y < height + 2; y += 2) shape.lineTo(shoreAt(camera, y) + 1, y);
+  shape.lineTo(0, height + 2);
   ctx.save();
   ctx.clip(shape);
   const ground = ctx.createLinearGradient(0, horizon, 0, height);
