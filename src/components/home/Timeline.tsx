@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import Image from 'next/image';
 
 /** How far down the window an entry must be before the line reaches it while scrolling. */
@@ -21,7 +21,6 @@ export function useTimeline(count: number) {
     /** Pixels from the first circle to the last one. */
     const [length, setLength] = useState(0);
     const [scrolled, setScrolled] = useState(0);
-    const [reached, setReached] = useState(0);
 
     useEffect(() => {
         const list = listRef.current;
@@ -70,16 +69,10 @@ export function useTimeline(count: number) {
         else fill.set(target);
     }, [fill, reducedMotion, target]);
 
-    // A circle lights up when the line gets to it, not before.
-    useMotionValueEvent(fill, 'change', (value) => {
-        setReached(Math.max(0, stops.filter((stop) => stop <= value + 0.02).length - 1));
-    });
-
     return {
         listRef,
         line: { length, fill, tip, glow: pointed !== null || scrolled < 1 },
         isPointed: (index: number) => pointed === index,
-        isReached: (index: number) => index <= reached,
         leave: () => setPointed(null),
         entryProps: (index: number) => ({
             onMouseEnter: () => setPointed(index),
@@ -110,6 +103,7 @@ export function TimelineLine({ length, fill, tip, glow, className }: TimelineLin
     );
 }
 
+/** A filled circle is something still going on; an open one is finished. The same in every timeline. */
 export function TimelineCircle({ filled, pointed, className }: { filled: boolean; pointed: boolean; className: string }) {
     return (
         <span
@@ -119,12 +113,16 @@ export function TimelineCircle({ filled, pointed, className }: { filled: boolean
     );
 }
 
-/** "Mar 2022 – Feb 2025", then the flag and the place. */
-export function TimelineDate({ period, flag, place, className = '' }: { period: string; flag?: string; place: string; className?: string }) {
+/**
+ * "Mar 2022 – Feb 2025", then the flag and the place, on one row.
+ * `placeClassName` can give the place a row of its own where the column is too narrow for some entries,
+ * so that all entries of a section look the same.
+ */
+export function TimelineDate({ period, flag, place, className = '', placeClassName = '' }: { period: string; flag?: string; place: string; className?: string; placeClassName?: string }) {
     return (
-        <p className={`mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-neutral-600 ${className}`}>
+        <p className={`mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-600 ${className}`}>
             <span className="font-semibold text-accent">{period}</span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className={`inline-flex items-center gap-1.5 ${placeClassName}`}>
                 {flag && <Image src={flag} alt="" width={20} height={15} className="h-[0.8125rem] w-auto rounded-[2px] ring-1 ring-black/15" />}
                 {place}
             </span>

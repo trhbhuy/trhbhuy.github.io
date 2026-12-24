@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Publication, PublicationType } from '@/types/publication';
 import { cn } from '@/lib/utils';
 import { useMessages } from '@/lib/i18n/useMessages';
@@ -81,8 +82,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
             aria-pressed={active}
             onClick={onClick}
             className={cn(
-                // The text shrinks a little with the page, so that all topics stay on one line on a computer.
-                'flex-shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[13px] transition-colors duration-200 lg:text-[clamp(11px,1.15cqw,13px)]',
+                // The text shrinks a little with the page, so that all topics stay on one line on a computer:
+                // the six chips need about 162 px for their padding and gaps plus 73.7 px per px of text size.
+                'flex-shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[13px] transition-colors duration-200 lg:text-[clamp(10px,calc((100cqw_-_170px)/74.5),13px)]',
                 active
                     ? 'bg-primary text-background border-primary'
                     : 'border-neutral-300 bg-background/70 text-neutral-700 hover:border-accent-dark hover:text-accent-dark'
@@ -90,6 +92,194 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
         >
             {children}
         </button>
+    );
+}
+
+// Height of the menu bar at the top of every page, in px.
+const MENU_HEIGHT = 64;
+
+/** A filter as a drop-down list in the shape of a chip. The first choice means "no filter". */
+function Pick({ label, value, options, onChange }: {
+    label: string;
+    value: string;
+    options: Array<{ value: string; label: string }>;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <span className="relative min-w-0 flex-1 sm:flex-none">
+            <select
+                aria-label={label}
+                value={value}
+                onChange={event => {
+                    onChange(event.target.value);
+                    // On a phone the bar hides again on the way down, unless something in it has the focus.
+                    if (window.matchMedia('(max-width: 639px)').matches) event.target.blur();
+                }}
+                className={cn(
+                    'h-8 w-full cursor-pointer appearance-none truncate rounded-full border pl-3 pr-7 text-[13px] transition-colors duration-200 sm:max-w-[13rem]',
+                    value
+                        ? 'border-primary bg-primary text-background'
+                        : 'border-neutral-300 bg-background text-neutral-700 hover:border-accent-dark'
+                )}
+            >
+                <option value="" className="bg-background text-foreground">{label}</option>
+                {options.map(option => (
+                    <option key={option.value} value={option.value} className="bg-background text-foreground">
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+            <ChevronDownIcon
+                className={cn(
+                    'pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2',
+                    value ? 'text-background' : 'text-neutral-500'
+                )}
+                aria-hidden="true"
+            />
+        </span>
+    );
+}
+
+interface FilterBarProps {
+    /** The full search and filters; the bar takes over once they are out of sight. */
+    anchor: React.RefObject<HTMLDivElement | null>;
+    filters: PublicationFilters;
+    onChange: (filters: PublicationFilters) => void;
+    topics: string[];
+    types: PublicationType[];
+    years: number[];
+    hasFreePdf: boolean;
+    count: string;
+    filtersActive: boolean;
+}
+
+/**
+ * Slim copy of the search and filters, fixed under the menu while the list is read.
+ * On a phone it shows on the way up only, so that it does not cover the list on the way down.
+ */
+function FilterBar({ anchor, filters, onChange, topics, types, years, hasFreePdf, count, filtersActive }: FilterBarProps) {
+    const text = useMessages().publications;
+    const bar = useRef<HTMLDivElement>(null);
+    const [past, setPast] = useState(false);
+    const [goingUp, setGoingUp] = useState(true);
+    const [focused, setFocused] = useState(false);
+
+    useEffect(() => {
+        let lastY = window.scrollY;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const y = window.scrollY;
+            if (Math.abs(y - lastY) > 6) {
+                setGoingUp(y < lastY);
+                lastY = y;
+            }
+            const box = anchor.current?.getBoundingClientRect();
+            setPast(!!box && box.bottom < MENU_HEIGHT + (bar.current?.offsetHeight ?? 0));
+        };
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+        };
+    }, [anchor]);
+
+    // After a change made here the first result can be far above, so the page moves to the top of the list.
+    const change = (next: PublicationFilters) => {
+        onChange(next);
+        requestAnimationFrame(() => {
+            const list = document.getElementById('publication-list');
+            if (!list) return;
+            const top = list.getBoundingClientRect().top + window.scrollY - MENU_HEIGHT - (bar.current?.offsetHeight ?? 0) - 16;
+            window.scrollTo({ top, behavior: 'instant' });
+        });
+    };
+
+    const shown = past || focused;
+
+    return (
+        <div
+            ref={bar}
+            role="group"
+            aria-label={text.searchPlaceholder}
+            inert={!shown}
+            onFocus={() => setFocused(true)}
+            onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+            }}
+            className={cn(
+                'fixed inset-x-0 top-16 z-40 border-b border-neutral-200 bg-bar shadow-sm transition-[translate,opacity] duration-200',
+                shown ? 'opacity-100' : 'pointer-events-none -translate-y-full opacity-0',
+                shown && !goingUp && !focused && 'max-sm:pointer-events-none max-sm:-translate-y-full max-sm:opacity-0'
+            )}
+        >
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 sm:flex-nowrap sm:px-6 lg:px-8">
+                <div className="flex w-full items-center gap-2 sm:w-auto sm:max-w-xs sm:flex-1">
+                    <input
+                        type="search"
+                        value={filters.query}
+                        onChange={event => change({ ...filters, query: event.target.value })}
+                        placeholder={text.searchPlaceholder}
+                        aria-label={text.searchPlaceholder}
+                        className="h-9 min-w-0 flex-1 rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-foreground placeholder:text-neutral-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent"
+                    />
+                    {filtersActive && (
+                        <button
+                            type="button"
+                            onClick={() => change(EMPTY_FILTERS)}
+                            aria-label={text.clearFilters}
+                            title={text.clearFilters}
+                            className="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-300 text-neutral-700 sm:hidden"
+                        >
+                            <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                    )}
+                </div>
+                {topics.length > 0 && (
+                    <Pick
+                        label={text.allTopics}
+                        value={filters.topic || ''}
+                        options={topics.map(topic => ({ value: topic, label: topic }))}
+                        onChange={value => change({ ...filters, topic: value || null })}
+                    />
+                )}
+                <Pick
+                    label={text.allTypes}
+                    value={filters.type || ''}
+                    options={types.map(type => ({ value: type, label: text.typeLabels[type] || type }))}
+                    onChange={value => change({ ...filters, type: (value || null) as PublicationType | null })}
+                />
+                <Pick
+                    label={text.allYears}
+                    value={filters.year === null ? '' : String(filters.year)}
+                    options={years.map(year => ({ value: String(year), label: String(year) }))}
+                    onChange={value => change({ ...filters, year: value ? Number(value) : null })}
+                />
+                {hasFreePdf && (
+                    <span className="hidden md:block">
+                        <Chip active={filters.freePdfOnly} onClick={() => change({ ...filters, freePdfOnly: !filters.freePdfOnly })}>
+                            {text.freePdf}
+                        </Chip>
+                    </span>
+                )}
+                <p className="ml-auto hidden whitespace-nowrap text-sm text-neutral-600 dark:text-neutral-500 lg:block">{count}</p>
+                {filtersActive && (
+                    <button
+                        type="button"
+                        onClick={() => change(EMPTY_FILTERS)}
+                        className="hidden cursor-pointer whitespace-nowrap text-sm text-primary underline decoration-neutral-400 underline-offset-4 hover:text-accent-dark sm:block"
+                    >
+                        {text.clearFilters}
+                    </button>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -145,6 +335,11 @@ export default function PublicationsOverview({
         filters.type !== null ||
         filters.topic !== null ||
         filters.freePdfOnly;
+
+    const countText = filtersActive
+        ? `${shown.length} ${text.of} ${publications.length} ${unit(publications.length)}`
+        : `${publications.length} ${unit(publications.length)}`;
+    const filtersRef = useRef<HTMLDivElement>(null);
 
     const downloadBibtex = () => {
         const entries = shown.map(pub => pub.bibtex).filter(Boolean).join('\n\n') + '\n';
@@ -236,6 +431,7 @@ export default function PublicationsOverview({
                 </div>
             )}
 
+            <div ref={filtersRef}>
             <input
                 type="search"
                 value={filters.query}
@@ -246,8 +442,9 @@ export default function PublicationsOverview({
             />
 
             {topicChips.length > 0 && (
-                // One line on a computer. A tablet or phone is too narrow for that, so there it wraps.
-                <div className="mt-4 flex flex-wrap gap-1.5 lg:flex-nowrap">
+                // One line on a computer. A tablet wraps. A phone has one line that scrolls sideways,
+                // out to the edges of the screen, so that a keyword cut off at the edge shows there is more.
+                <div className="no-scrollbar -mx-4 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap">
                     {topicChips.map(topic => (
                         <Chip
                             key={topic}
@@ -281,12 +478,25 @@ export default function PublicationsOverview({
                     </span>
                 )}
             </div>
+            </div>
+
+            {!embedded && (
+                <FilterBar
+                    anchor={filtersRef}
+                    filters={filters}
+                    onChange={onChange}
+                    topics={topicChips}
+                    types={typeChips}
+                    years={years.filter(slot => slot.total > 0).map(slot => slot.year).reverse()}
+                    hasFreePdf={hasFreePdf}
+                    count={countText}
+                    filtersActive={filtersActive}
+                />
+            )}
 
             <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-neutral-200 pb-4 text-base">
                 <p className="text-neutral-600 dark:text-neutral-500" aria-live="polite">
-                    {filtersActive
-                        ? `${shown.length} ${text.of} ${publications.length} ${unit(publications.length)}`
-                        : `${publications.length} ${unit(publications.length)}`}
+                    {countText}
                     {filtersActive && (
                         <button type="button" onClick={() => onChange(EMPTY_FILTERS)} className={cn(linkClass, 'ml-4')}>
                             {text.clearFilters}

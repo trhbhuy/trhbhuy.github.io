@@ -5,6 +5,8 @@ export interface LocaleMessages {
   };
   navigation: {
     openMainMenu: string;
+    skipToContent: string;
+    backToTop: string;
   };
   search: {
     open: string;
@@ -58,6 +60,9 @@ export interface LocaleMessages {
     papers: string;
     of: string;
     clearFilters: string;
+    allTopics: string;
+    allTypes: string;
+    allYears: string;
     downloadBibtex: string;
     googleScholar: string;
     freePdf: string;
@@ -75,6 +80,8 @@ const en: LocaleMessages = {
   },
   navigation: {
     openMainMenu: 'Open main menu',
+    skipToContent: 'Skip to content',
+    backToTop: 'Back to top',
   },
   search: {
     open: 'Search this site',
@@ -128,6 +135,9 @@ const en: LocaleMessages = {
     papers: 'papers',
     of: 'of',
     clearFilters: 'Clear filters',
+    allTopics: 'All topics',
+    allTypes: 'All types',
+    allYears: 'All years',
     downloadBibtex: 'Download BibTeX',
     googleScholar: 'Google Scholar',
     freePdf: 'Free PDF',
@@ -155,6 +165,8 @@ const zh: LocaleMessages = {
   },
   navigation: {
     openMainMenu: '打开主菜单',
+    skipToContent: '跳到正文',
+    backToTop: '返回顶部',
   },
   search: {
     open: '搜索本站',
@@ -208,6 +220,9 @@ const zh: LocaleMessages = {
     papers: '篇论文',
     of: '/',
     clearFilters: '清除筛选',
+    allTopics: '全部主题',
+    allTypes: '全部类型',
+    allYears: '全部年份',
     downloadBibtex: '下载 BibTeX',
     googleScholar: 'Google Scholar',
     freePdf: '免费 PDF',

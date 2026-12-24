@@ -6,6 +6,10 @@ import { useMessages } from '@/lib/i18n/useMessages';
 export interface NewsItem {
     date: string;
     content: string;
+    /** Key of a paper in publications.bib; its title follows the text as a link. */
+    paper?: string;
+    paperTitle?: string;
+    paperUrl?: string;
 }
 
 interface NewsProps {
@@ -23,7 +27,7 @@ export default function News({ items, title, id }: NewsProps) {
         <motion.section
             id={id}
             className="scroll-mt-24"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5 }}
         >
@@ -32,7 +36,21 @@ export default function News({ items, title, id }: NewsProps) {
                 {items.map((item, index) => (
                     <div key={index} className="flex items-start space-x-3">
                         <span className="text-xs text-neutral-600 mt-1 w-16 flex-shrink-0">{item.date}</span>
-                        <p className="text-sm text-neutral-700">{item.content}</p>
+                        <p className="text-sm text-neutral-700">
+                            {item.content}
+                            {item.paperTitle && ' '}
+                            {item.paperTitle && item.paperUrl ? (
+                                <a
+                                    href={item.paperUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent"
+                                >
+                                    {item.paperTitle}
+                                </a>
+                            ) : item.paperTitle}
+                            {item.paperTitle && '.'}
+                        </p>
                     </div>
                 ))}
             </div>

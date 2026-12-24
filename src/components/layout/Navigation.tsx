@@ -29,6 +29,8 @@ interface NavigationProps {
 const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 const focusRing = 'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 const barLink = cn('text-[17px] text-bar-text hover:text-accent transition-colors duration-150', focusRing);
+// The menu item of the page or section that is on screen: accent colour and a short line below it.
+const currentMark = 'relative text-accent! after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-accent';
 
 export default function Navigation({
   items,
@@ -65,10 +67,59 @@ export default function Navigation({
       ? (item.href === '/' ? '/' : `/#${item.target}`)
       : item.href;
 
-  const isCurrent = (item: NavigationItem) =>
+  // On the main page the menu marks the section that is on screen. A section belongs to the item
+  // that links to it ("/#research"), or to a page item whose selection is shown here
+  // (id "selected-publications" for "/publications").
+  const [section, setSection] = useState<string | null>(null);
+  const onHome = pathname === '/';
+
+  useEffect(() => {
+    if (!onHome) {
+      setSection(null);
+      return;
+    }
+    const sectionOf = (item: NavigationItem) =>
+      item.href.startsWith('/#')
+        ? document.getElementById(item.href.slice(2))
+        : item.type === 'page' && item.href !== '/'
+          ? document.getElementById(`selected-${item.target}`)
+          : null;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const marks = effectiveItems
+        .map((item) => ({ target: item.target, top: sectionOf(item)?.getBoundingClientRect().top }))
+        .filter((mark): mark is { target: string; top: number } => mark.top !== undefined)
+        .sort((a, b) => a.top - b.top);
+      const passed = marks.filter((mark) => mark.top <= 140);
+      // The last section can be too short to reach the top of the window.
+      const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const current = atEnd ? marks[marks.length - 1] : passed[passed.length - 1];
+      setSection(current?.target ?? effectiveItems.find((item) => item.href === '/')?.target ?? null);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [onHome, effectiveItems]);
+
+  const isPageOf = (item: NavigationItem) =>
     !enableOnePageMode && item.type === 'page' && (
       item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
     );
+
+  const isCurrent = (item: NavigationItem) =>
+    onHome && section !== null ? item.target === section : isPageOf(item);
+
+  const ariaCurrent = (item: NavigationItem) =>
+    !isCurrent(item) ? undefined : isPageOf(item) ? 'page' as const : 'location' as const;
 
   const leftItems = effectiveItems.filter((item) => item.align !== 'right');
   const rightItems = effectiveItems.filter((item) => item.align === 'right');
@@ -91,8 +142,8 @@ export default function Navigation({
         key={item.target}
         href={getHref(item)}
         prefetch={true}
-        aria-current={isCurrent(item) ? 'page' : undefined}
-        className={barLink}
+        aria-current={ariaCurrent(item)}
+        className={cn(barLink, isCurrent(item) && currentMark)}
       >
         {item.title}
       </Link>
@@ -136,9 +187,9 @@ export default function Navigation({
                   ))}
                 </div>
                 <LanguageToggle i18n={i18n} />
-                <ThemeToggle className={barLink} />
-                <SiteSearch buttonClassName={barLink} />
-                <Disclosure.Button className={cn('lg:hidden', barLink)}>
+                <ThemeToggle className={cn(barLink, 'tap-area')} />
+                <SiteSearch buttonClassName={cn(barLink, 'tap-area')} />
+                <Disclosure.Button className={cn('lg:hidden tap-area', barLink)}>
                   <span className="sr-only">{messages.navigation.openMainMenu}</span>
                   {open ? (
                     <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
@@ -170,7 +221,7 @@ export default function Navigation({
                         key={item.target}
                         as={Link}
                         href={getHref(item)}
-                        aria-current={isCurrent(item) ? 'page' : undefined}
+                        aria-current={ariaCurrent(item)}
                         className={cn(panelLink, isCurrent(item) && 'bg-accent/10 text-accent')}
                       >
                         {item.title}

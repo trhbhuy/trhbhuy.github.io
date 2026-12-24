@@ -87,8 +87,9 @@
   --color-glass-shadow: var(--glass-shadow);
   
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  /* --font-inter and --font-gelasio are the fonts of the site itself, set in app/layout.tsx. */
+  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: Georgia, var(--font-gelasio), 'Times New Roman', serif;
   --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
   
   /* Font sizes */
@@ -291,4 +292,90 @@ body {
   background-color: #17183d;
   /* Soften card borders in dark mode only */
   border-color: rgba(148, 163, 184, 0.24);
+}
+
+/* Keyboard focus: one ring in the colour of the site, wherever a component has none of its own. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* A small icon button with a larger area to tap. The look does not change. */
+.tap-area {
+  position: relative;
+}
+
+.tap-area::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 40px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* A row that scrolls sideways without a scrollbar (the keywords on a phone). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Research drawings: gentle movement while the mouse is over a block (.research-area).
+   The parts are marked in ResearchAreaArt.tsx. At rest a drawing looks as it always did. */
+.research-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ra-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s ease;
+}
+
+.ra-wave {
+  transform-origin: 140px 70px;
+  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .research-area:hover .ra-flow {
+    animation: ra-flow 1.1s linear infinite;
+  }
+
+  .research-area:hover .ra-glow {
+    transform: scale(1.18);
+  }
+
+  .research-area:hover .ra-wave {
+    transform: scaleY(0.5);
+  }
+
+  .research-area:hover .ra-wipe {
+    animation: ra-wipe 1.3s ease-out both;
+  }
+}
+
+/* One dash and one gap are 8 units long, so the loop has no jump. */
+@keyframes ra-flow {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+@keyframes ra-wipe {
+  from {
+    clip-path: inset(-3px 100% -3px 0);
+  }
+  to {
+    clip-path: inset(-3px 0% -3px 0);
+  }
 }

@@ -18,6 +18,10 @@ export interface SiteConfig {
     title: string;
     description: string;
     favicon: string;
+    /** Address of the website, without a slash at the end. */
+    url?: string;
+    /** Picture for links shared elsewhere, 1200 x 630 px. */
+    preview?: string;
   };
   author: {
     name: string;

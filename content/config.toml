@@ -4,6 +4,10 @@
 title = "Huy Truong"
 description = "Huy H. B. Truong, postdoctoral researcher at Eindhoven University of Technology. Research on AI and optimization for power and energy systems."
 favicon = "/tab-icon-tower-orb.svg"
+# Address of the website, without "/" at the end. Used for the site map and for links shared elsewhere.
+url = "https://trhbhuy.github.io"
+# Picture shown when a link to the website is shared (1200 x 630 px).
+preview = "/preview.jpg"
 
 [author]
 name = "Huy H. B. Truong"  # must match the author name used in publications.bib

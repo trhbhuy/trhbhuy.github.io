@@ -20,7 +20,7 @@ export default function ResearchAreas({ areas, title, id }: ResearchAreasProps) 
         <motion.section
             id={id}
             className="scroll-mt-24"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
         >
@@ -29,7 +29,7 @@ export default function ResearchAreas({ areas, title, id }: ResearchAreasProps) 
                 {areas.map((area) => (
                     <article
                         key={area.id}
-                        className="bg-neutral-50 dark:bg-neutral-800 p-5 rounded-lg shadow-sm border border-neutral-200 dark:border-[rgba(148,163,184,0.24)] hover:shadow-lg transition-shadow duration-200"
+                        className="research-area bg-neutral-50 dark:bg-neutral-800 p-5 rounded-lg shadow-sm border border-neutral-200 dark:border-[rgba(148,163,184,0.24)] hover:shadow-lg transition-shadow duration-200"
                     >
                         <ResearchAreaArt id={area.id} className="mx-auto mb-4 h-auto w-full max-w-[19rem]" />
                         <h3 className="mb-2 text-lg font-semibold leading-tight text-primary">{area.title}</h3>

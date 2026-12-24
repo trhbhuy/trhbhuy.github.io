@@ -95,10 +95,12 @@ export default function Profile({ author, social, features, researchInterests }:
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="sticky top-8"
+            // Stays in view while the page scrolls, below the menu bar (4rem) at the place where it starts.
+            // A low window scrolls it away instead, so that its lower part can still be reached.
+            className="top-24 [@media(min-height:560px)]:sticky"
         >
             {/* Profile Image */}
             <div className="w-64 h-64 mx-auto mb-6 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105">

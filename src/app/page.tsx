@@ -2,6 +2,8 @@ import { getConfig } from '@/lib/config';
 import { getMarkdownContent, getBibtexContent, getTomlContent, getPageConfig } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import { getResearchAreas } from '@/lib/researchAreas';
+import { getNews, type NewsEntry } from '@/lib/news';
+import { personData } from '@/lib/personData';
 import HomePageClient, { type HomePageLocaleData } from '@/components/home/HomePageClient';
 import { Publication } from '@/types/publication';
 import { BasePageConfig, PublicationPageConfig, TextPageConfig, CardPageConfig, EducationItem, ExperienceItem, ResearchAreaItem } from '@/types/page';
@@ -22,10 +24,7 @@ interface SectionConfig {
   education?: EducationItem[];
 }
 
-interface NewsItem {
-  date: string;
-  content: string;
-}
+type NewsItem = NewsEntry;
 
 type PageData =
   | { type: 'about'; id: string; sections: SectionConfig[] }
@@ -68,10 +67,9 @@ function processSections(sections: SectionConfig[], locale?: string): SectionCon
           education: (section.source && getTomlContent<{ education?: EducationItem[] }>(section.source, locale)?.education) || [],
         };
       case 'list': {
-        const newsData = section.source ? getTomlContent<{ news: NewsItem[] }>(section.source, locale) : null;
         return {
           ...section,
-          items: newsData?.news || [],
+          items: section.source ? getNews(section.source, locale) : [],
         };
       }
       default:
@@ -171,5 +169,13 @@ export default function Home() {
     dataByLocale[runtimeI18n.defaultLocale] = loadPageDataForLocale(undefined);
   }
 
-  return <HomePageClient dataByLocale={dataByLocale} defaultLocale={runtimeI18n.defaultLocale} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personData(baseConfig)).replace(/</g, '\\u003c') }}
+      />
+      <HomePageClient dataByLocale={dataByLocale} defaultLocale={runtimeI18n.defaultLocale} />
+    </>
+  );
 }

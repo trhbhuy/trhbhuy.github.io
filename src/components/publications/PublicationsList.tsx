@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { ClipboardDocumentIcon } from '@heroicons/react/24/outline';
-import { DocumentIcon } from '@heroicons/react/24/solid';
 import { Publication } from '@/types/publication';
 import { PublicationPageConfig } from '@/types/page';
 import { cn } from '@/lib/utils';
@@ -14,8 +13,8 @@ import FormattedBibTeXText from './FormattedBibTeXText';
 import PublicationsOverview, { EMPTY_FILTERS, PublicationFilters, matchesFilters } from './PublicationsOverview';
 import PublicationTypePlate from './PublicationTypePlate';
 import PublicationVenue from './PublicationVenue';
+import PaperLinks, { paperLink } from '@/components/publications/PaperLinks';
 
-const paperLink = 'text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent';
 
 interface PublicationsListProps {
     config: PublicationPageConfig;
@@ -60,6 +59,9 @@ export default function PublicationsList({ config, publications, embedded = fals
         setFilters(next);
     };
     const [expandedBibtexId, setExpandedBibtexId] = useState<string | null>(null);
+    // The page shows at once. Only papers that a filter brings in later fade in.
+    const [ready, setReady] = useState(false);
+    useEffect(() => setReady(true), []);
 
     const filteredPublications = useMemo(
         () => publications.filter(pub => matchesFilters(pub, filters)),
@@ -84,11 +86,7 @@ export default function PublicationsList({ config, publications, embedded = fals
     const typeLabel = (pub: Publication) => messages.publications.typeLabels[pub.type] || pub.type;
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-        >
+        <div>
             <Suspense fallback={null}>
                 <AddressQuery onChange={applyAddress} />
             </Suspense>
@@ -106,7 +104,7 @@ export default function PublicationsList({ config, publications, embedded = fals
             />
 
             {/* Publications, grouped by year */}
-            <div className="space-y-10">
+            <div id="publication-list" className="space-y-10">
                 {filteredPublications.length === 0 ? (
                     <div className="text-center py-12 text-neutral-500">
                         {messages.publications.noResults}
@@ -121,13 +119,13 @@ export default function PublicationsList({ config, publications, embedded = fals
                                 {year}
                             </h2>
                             <div className="space-y-6">
-                                {pubs.map((pub, index) => (
+                                {pubs.map(pub => (
                         <motion.div
                             key={pub.id}
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={ready ? { opacity: 0, y: 8 } : false}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.4, delay: 0.05 * Math.min(index, 8) }}
-                            className="bg-white dark:bg-neutral-900 p-6 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-800 hover:shadow-md transition-all duration-200"
+                            transition={{ duration: 0.25 }}
+                            className="bg-white dark:bg-neutral-900 p-4 sm:p-6 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-800 hover:shadow-md transition-all duration-200"
                         >
                             <div className="flex flex-col md:flex-row gap-6">
                                 {pub.preview && (
@@ -165,7 +163,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                     <p className="md:hidden mb-1 text-xs uppercase tracking-widest text-neutral-500">
                                         {typeLabel(pub)}
                                     </p>
-                                    <h3 className={`${embedded ? "text-lg" : "text-xl"} font-semibold text-primary mb-2 leading-tight`}>
+                                    <h3 className={`${embedded ? "text-lg" : "text-[17px] sm:text-xl"} font-semibold text-primary mb-2 leading-tight`}>
                                         <FormattedBibTeXText nodes={pub.titleNodes} fallback={pub.title} />
                                     </h3>
                                     <p className={`${embedded ? "text-sm" : "text-base"} text-neutral-600 dark:text-neutral-500 mb-2`}>
@@ -185,29 +183,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                         <PublicationVenue publication={pub} />
                                     </p>
 
-                                    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                                        {pub.pdfUrl && (
-                                            <a
-                                                href={pub.pdfUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                title={messages.publications.freePdf}
-                                                className="inline-flex items-center gap-1.5 rounded-md border border-accent px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
-                                            >
-                                                <DocumentIcon className="h-4 w-4" aria-hidden="true" />
-                                                {messages.publications.pdf}
-                                            </a>
-                                        )}
-                                        {pub.doi && (
-                                            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className={paperLink}>
-                                                {messages.publications.publisherPage}
-                                            </a>
-                                        )}
-                                        {pub.code && (
-                                            <a href={pub.code} target="_blank" rel="noopener noreferrer" className={paperLink}>
-                                                {messages.publications.code}
-                                            </a>
-                                        )}
+                                    <PaperLinks pub={pub} className="mt-auto">
                                         {pub.bibtex && (
                                             <button
                                                 type="button"
@@ -218,7 +194,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 {messages.publications.bibtex}
                                             </button>
                                         )}
-                                    </div>
+                                    </PaperLinks>
 
                                     <AnimatePresence>
                                         {expandedBibtexId === pub.id && pub.bibtex ? (
@@ -256,6 +232,6 @@ export default function PublicationsList({ config, publications, embedded = fals
                     ))
                 )}
             </div>
-        </motion.div>
+        </div>
     );
 }

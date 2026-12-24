@@ -6,6 +6,7 @@ import { Publication } from '@/types/publication';
 import { useMessages } from '@/lib/i18n/useMessages';
 import FormattedBibTeXText from '@/components/publications/FormattedBibTeXText';
 import PublicationVenue from '@/components/publications/PublicationVenue';
+import PaperLinks from '@/components/publications/PaperLinks';
 
 interface SelectedPublicationsProps {
     publications: Publication[];
@@ -19,7 +20,10 @@ export default function SelectedPublications({ publications, title, enableOnePag
 
     return (
         <motion.section
-            initial={{ opacity: 0, y: 20 }}
+            // The menu marks "Publications" while this section is on screen (see Navigation).
+            id="selected-publications"
+            className="scroll-mt-24"
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
         >
@@ -37,7 +41,7 @@ export default function SelectedPublications({ publications, title, enableOnePag
                 {publications.map((pub, index) => (
                     <motion.div
                         key={pub.id}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.1 * index }}
                         className="bg-neutral-50 dark:bg-neutral-800 p-4 rounded-lg shadow-sm border border-neutral-200 dark:border-[rgba(148,163,184,0.24)] hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
@@ -61,6 +65,7 @@ export default function SelectedPublications({ publications, title, enableOnePag
                         <p className="text-sm text-neutral-600 dark:text-neutral-500">
                             <PublicationVenue publication={pub} />
                         </p>
+                        <PaperLinks pub={pub} className="mt-3" />
                     </motion.div>
                 ))}
             </div>

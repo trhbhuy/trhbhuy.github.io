@@ -26,7 +26,7 @@ export default function Experience({ items, title, id }: ExperienceProps) {
         <motion.section
             id={id}
             className="scroll-mt-24"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.45 }}
         >

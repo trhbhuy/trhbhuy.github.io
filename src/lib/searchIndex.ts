@@ -1,5 +1,6 @@
 import { getConfig } from '@/lib/config';
 import { getBibtexContent, getMarkdownContent, getPageConfig, getTomlContent } from '@/lib/content';
+import { getNews } from '@/lib/news';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import { getResearchAreas } from '@/lib/researchAreas';
 import { isPdf } from '@/lib/utils';
@@ -63,9 +64,8 @@ export function buildSearchIndex(): SearchEntry[] {
 
       for (const section of page.sections || []) {
         if (section.type !== 'list' || !section.source) continue;
-        const list = getTomlContent<{ news?: Array<{ date: string; content: string }> }>(section.source);
-        for (const news of list?.news || []) {
-          parts.push({ kind: 'news', title: plainText(news.content), detail: news.date, text: '', href: '/#news' });
+        for (const news of getNews(section.source)) {
+          parts.push({ kind: 'news', title: plainText([news.content, news.paperTitle].filter(Boolean).join(' ')), detail: news.date, text: '', href: '/#news' });
         }
       }
     } else if (page.type === 'publication' && page.source) {

@@ -32,12 +32,16 @@ export interface EducationItem {
     /** Flag of the country, path in public/. */
     flag?: string;
     period: string;
+    /** Still going on: its circle on the timeline is filled. */
+    current?: boolean;
     thesis?: string;
     supervisor?: string;
     /** Path in public/. */
     logo?: string;
     /** Version of the logo for dark mode, if it needs one. */
     logo_dark?: string;
+    /** A dark logo without such a version: in dark mode it stands on a light round plate. */
+    logo_plate?: boolean;
 }
 
 export interface BasePageConfig {

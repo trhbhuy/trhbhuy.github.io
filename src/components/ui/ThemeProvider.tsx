@@ -26,6 +26,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('light', 'dark');
       root.classList.add(effective);
       root.setAttribute('data-theme', effective);
+      // The browser bar of a phone follows the switch too, not only the setting of the device.
+      const bar = getComputedStyle(root).getPropertyValue('--bar').trim();
+      if (bar) {
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', bar));
+      }
     };
 
     apply();
